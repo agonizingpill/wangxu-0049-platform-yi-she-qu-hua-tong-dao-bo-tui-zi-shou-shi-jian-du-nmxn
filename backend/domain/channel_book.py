@@ -39,5 +39,11 @@ def add_broadcast(conn,body):
 
 def add_channel(conn,show,body):
     broadcast(conn,show)
-    return conn.execute("INSERT INTO mixer_inputs VALUES (%s,%s,%s,%s,%s) RETURNING *",
+    row=conn.execute("INSERT INTO mixer_inputs VALUES (%s,%s,%s,%s,%s) RETURNING *",
                         (show,body.code,body.socket_ref,body.max_gain_db,body.max_delay_ms)).fetchone()
+    # 通道名之外，实物插口同时入台账，供换修单做旧/新插口身份与配额留痕。
+    conn.execute("INSERT INTO physical_sockets(socket_ref,broadcast_code,rated_gain_db,"
+                 "rated_delay_ms,state) VALUES (%s,%s,%s,%s,'active') "
+                 "ON CONFLICT (socket_ref) DO NOTHING",
+                 (body.socket_ref,show,body.max_gain_db,body.max_delay_ms))
+    return row

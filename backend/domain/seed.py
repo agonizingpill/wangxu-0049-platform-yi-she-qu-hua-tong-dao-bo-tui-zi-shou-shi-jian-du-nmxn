@@ -6,6 +6,9 @@ def seed(conn):
     conn.execute("INSERT INTO broadcasts VALUES ('QUAY-LIVE','石埠广播冬场彩排') ON CONFLICT DO NOTHING")
     conn.execute("INSERT INTO mixer_inputs VALUES ('QUAY-LIVE','CH-01','SOCKET-Q1',6,350),"
                  "('QUAY-LIVE','CH-02','SOCKET-Q2',2,220) ON CONFLICT DO NOTHING")
+    conn.execute("INSERT INTO physical_sockets(socket_ref,broadcast_code,rated_gain_db,rated_delay_ms,state) "
+                 "VALUES ('SOCKET-Q1','QUAY-LIVE',6,350,'active'),"
+                 "('SOCKET-Q2','QUAY-LIVE',2,220,'active') ON CONFLICT (socket_ref) DO NOTHING")
     rng=Random(4921)
     rows=[]
     for i in range(48):
